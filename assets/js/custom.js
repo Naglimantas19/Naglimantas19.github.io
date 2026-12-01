@@ -157,6 +157,7 @@ function rodytiIgudzius() {
 
     pasirinkimas.addEventListener("change", function() {
       igudis.busena = pasirinkimas.value;
+      issaugotiBusenas();
       rodytiIgudzius();
     });
 
@@ -173,9 +174,11 @@ let lygis = atnaujintiLygi(bendrasXP);
  atnaujintiIkonele(lygis);
  atnaujintiStatistika();
  atnaujintiProgresa(bendrasXP, lygis);
+ atnaujintiPasiekimus(lygis);
 }
 
 if (document.getElementById("kompetenciju-modulis")) {
+  atkurtiBusenas();
   rodytiIgudzius();
 }
 
@@ -289,4 +292,47 @@ function skaiciuotiXP() {
     "Bendras XP: " + bendrasXP;
 
   return bendrasXP;
+}
+
+function issaugotiBusenas() {
+  localStorage.setItem("igudziai", JSON.stringify(igudziai));
+}
+
+function atkurtiBusenas() {
+  let issaugotiDuomenys = localStorage.getItem("igudziai");
+
+  if (issaugotiDuomenys !== null) {
+    let issaugotiIgudziai = JSON.parse(issaugotiDuomenys);
+
+    igudziai.forEach(function(igudis, i) {
+      igudis.busena = issaugotiIgudziai[i].busena;
+    });
+  }
+}
+
+function atnaujintiPasiekimus(lygis) {
+  let atliktiIgudziai = 0;
+
+  igudziai.forEach(function(igudis) {
+    if (igudis.busena === "atlikta") {
+      atliktiIgudziai++;
+    }
+  });
+
+  keistiPasiekima("atradejas", atliktiIgudziai >= 1);
+  keistiPasiekima("meistras", atliktiIgudziai >= 4);
+  keistiPasiekima("ekspertas", lygis === 4);
+}
+
+function keistiPasiekima(id, salyga) {
+  const kortele = document.getElementById(id);
+  const busena = kortele.querySelector(".pasiekimo-busena");
+
+  if (salyga) {
+    kortele.classList.add("atrakinta");
+    busena.innerText = "Atrakinta";
+  } else {
+    kortele.classList.remove("atrakinta");
+    busena.innerText = "Neatrakinta";
+  }
 }

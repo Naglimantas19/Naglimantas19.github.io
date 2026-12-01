@@ -297,3 +297,52 @@ button:active, input[type="submit"]:active {
     width: 100%;
   }
 }
+
+.pasiekimu-modulis {
+  margin: 40px 0;
+  text-align: center;
+}
+
+.pasiekimu-korteles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.pasiekimo-kortele {
+  background: #142a34;
+  border: 1px solid #31525b;
+  border-radius: 12px;
+  padding: 20px;
+  opacity: 0.4;
+  transition: 0.3s;
+}
+
+.pasiekimo-kortele span {
+  font-size: 40px;
+}
+
+.pasiekimo-kortele h4 {
+  font-size: 18px;
+  margin-top: 10px;
+}
+
+.pasiekimo-busena {
+  font-weight: bold;
+  color: #aaaaaa;
+}
+
+.pasiekimo-kortele.atrakinta {
+  opacity: 1;
+  border: 2px solid #32c7bb;
+}
+
+.pasiekimo-kortele.atrakinta .pasiekimo-busena {
+  color: #32c7bb;
+}
+
+@media (max-width: 768px) {
+  .pasiekimu-korteles {
+    grid-template-columns: 1fr;
+  }
+}
