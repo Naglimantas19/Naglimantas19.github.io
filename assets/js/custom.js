@@ -1,5 +1,5 @@
 const forma = document.getElementById("contactForm");
-
+if (forma) {
 forma.addEventListener("submit", function(event) {
   event.preventDefault();
 
@@ -120,3 +120,173 @@ document.getElementById("isvalyti").addEventListener("click", function() {
 
   tikrintiForma();
 });
+}
+const igudziai = [
+  { pavadinimas: "Mašininis mokymasis", busena: "planuojama", xp: 80 },
+  { pavadinimas: "Neuroniniai tinklai", busena: "planuojama", xp: 70 },
+  { pavadinimas: "Duomenų analizė", busena: "planuojama", xp: 50 },
+  { pavadinimas: "Python", busena: "mokomasi", xp: 60 },
+  { pavadinimas: "SQL", busena: "mokomasi", xp: 40 },
+  { pavadinimas: "C++", busena: "mokomasi", xp: 50 },
+  { pavadinimas: "HTML", busena: "atlikta", xp: 30 },
+  { pavadinimas: "CSS", busena: "atlikta", xp: 40 }
+];
+
+function rodytiIgudzius() {
+  document.getElementById("planuojama").innerHTML = "";
+  document.getElementById("mokomasi").innerHTML = "";
+  document.getElementById("atlikta").innerHTML = "";
+
+
+  igudziai.forEach(function(igudis) {
+    const kortele = document.createElement("div");
+    kortele.className = "igudzio-kortele";
+
+    kortele.innerHTML =
+      "<h4>" + igudis.pavadinimas + "</h4>" +
+      "<p>" + igudis.xp + " XP</p>";
+
+    const pasirinkimas = document.createElement("select");
+
+    pasirinkimas.innerHTML =
+      '<option value="planuojama">Planuojama</option>' +
+      '<option value="mokomasi">Mokomasi</option>' +
+      '<option value="atlikta">Atlikta</option>';
+
+    pasirinkimas.value = igudis.busena;
+
+    pasirinkimas.addEventListener("change", function() {
+      igudis.busena = pasirinkimas.value;
+      rodytiIgudzius();
+    });
+
+    kortele.appendChild(pasirinkimas);
+
+    document.getElementById(igudis.busena).appendChild(kortele);
+
+   
+  });
+
+  let bendrasXP = skaiciuotiXP();
+
+let lygis = atnaujintiLygi(bendrasXP);
+ atnaujintiIkonele(lygis);
+ atnaujintiStatistika();
+ atnaujintiProgresa(bendrasXP, lygis);
+}
+
+if (document.getElementById("kompetenciju-modulis")) {
+  rodytiIgudzius();
+}
+
+function atnaujintiIkonele(lygis) {
+  const ikonele = document.getElementById("vartotojo-ikonele");
+
+  if (lygis === 1) {
+    ikonele.src = "assets/img/lygis1.svg";
+  } else if (lygis === 2) {
+    ikonele.src = "assets/img/lygis2.svg";
+  } else if (lygis === 3) {
+    ikonele.src = "assets/img/lygis3.svg";
+  } else {
+    ikonele.src = "assets/img/lygis4.svg";
+  }
+}
+
+function atnaujintiStatistika() {
+  let bendrasIgudziu = igudziai.length;
+  let atliktiIgudziai = 0;
+
+  igudziai.forEach(function(igudis) {
+    if (igudis.busena === "atlikta") {
+      atliktiIgudziai++;
+    }
+  });
+
+  let atlikimoProcentas =
+    atliktiIgudziai / bendrasIgudziu * 100;
+
+  document.getElementById("bendras-igudziu").innerText =
+    bendrasIgudziu;
+
+  document.getElementById("atlikti-igudziai").innerText =
+    atliktiIgudziai;
+
+  document.getElementById("atlikimo-procentas").innerText =
+    Math.round(atlikimoProcentas) + "%";
+}
+
+function atnaujintiProgresa(bendrasXP, lygis) {
+  let progresas;
+  let likoXP;
+
+  if (lygis === 1) {
+    progresas = bendrasXP / 50 * 100;
+    likoXP = 50 - bendrasXP;
+  } else if (lygis === 2) {
+    progresas = (bendrasXP - 50) / 100 * 100;
+    likoXP = 150 - bendrasXP;
+  } else if (lygis === 3) {
+    progresas = (bendrasXP - 150) / 150 * 100;
+    likoXP = 300 - bendrasXP;
+  } else {
+    progresas = 100;
+    likoXP = 0;
+  }
+
+  document.getElementById("xp-uzpildymas").style.width =
+    progresas + "%";
+
+  document.getElementById("xp-uzpildymas").innerText =
+    Math.round(progresas) + "%";
+
+  if (lygis === 4) {
+    document.getElementById("xp-informacija").innerText =
+      "Pasiektas maksimalus lygis!";
+  } else {
+    document.getElementById("xp-informacija").innerText =
+      "Iki kito lygio liko " + likoXP + " XP";
+  }
+}
+
+function atnaujintiLygi(bendrasXP) {
+  let lygis;
+  let rangas;
+
+  if (bendrasXP >= 300) {
+    lygis = 4;
+    rangas = "Profesionalas";
+  } else if (bendrasXP >= 150) {
+    lygis = 3;
+    rangas = "Specialistas";
+  } else if (bendrasXP >= 50) {
+    lygis = 2;
+    rangas = "Praktikantas";
+  } else {
+    lygis = 1;
+    rangas = "Pradedantysis";
+  }
+
+  document.getElementById("lygis").innerText =
+    "Lygis: " + lygis;
+
+  document.getElementById("rangas").innerText =
+    "Rangas: " + rangas;
+
+  return lygis;
+}
+
+function skaiciuotiXP() {
+  let bendrasXP = 0;
+
+  igudziai.forEach(function(igudis) {
+    if (igudis.busena === "atlikta") {
+      bendrasXP += igudis.xp;
+    }
+  });
+
+  document.getElementById("bendras-xp").innerText =
+    "Bendras XP: " + bendrasXP;
+
+  return bendrasXP;
+}
